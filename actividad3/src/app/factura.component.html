@@ -1,0 +1,133 @@
+<div class="container">
+  <h2>Generador de Facturas</h2>
+  
+  <form [formGroup]="facturaForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="numeroFactura">Número de Factura:</label>
+      <input 
+        type="text" 
+        id="numeroFactura" 
+        formControlName="numeroFactura" 
+        class="form-control"
+        placeholder="FAC-000000">
+      <small class="form-text">Formato: FAC-XXXXXX (6 dígitos)</small>
+      <div class="error" *ngIf="facturaForm.get('numeroFactura')?.invalid && facturaForm.get('numeroFactura')?.touched">
+        <span *ngIf="facturaForm.get('numeroFactura')?.errors?.['required']">El número de factura es requerido</span>
+        <span *ngIf="facturaForm.get('numeroFactura')?.errors?.['formatoFactura']">Formato inválido. Use FAC-XXXXXX</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="fecha">Fecha:</label>
+      <input 
+        type="date" 
+        id="fecha" 
+        formControlName="fecha" 
+        class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label for="cliente">Cliente:</label>
+      <input 
+        type="text" 
+        id="cliente" 
+        formControlName="cliente" 
+        class="form-control"
+        placeholder="Nombre del cliente">
+      <div class="error" *ngIf="facturaForm.get('cliente')?.invalid && facturaForm.get('cliente')?.touched">
+        <span *ngIf="facturaForm.get('cliente')?.errors?.['required']">Requerido</span>
+        <span *ngIf="facturaForm.get('cliente')?.errors?.['minlength']">Mínimo 3 caracteres</span>
+      </div>
+    </div>
+
+    <div class="detalles-section">
+      <h3>Detalles de Factura</h3>
+      
+      <div formArrayName="detalles">
+        <table class="detalles-table" *ngIf="detalles.length > 0">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Precio Unitario (€)</th>
+              <th>Descuento (%)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let detalle of detalles.controls; let i = index" [formGroupName]="i">
+              <td>
+                <input 
+                  type="text" 
+                  formControlName="producto" 
+                  class="form-control"
+                  placeholder="Nombre del producto">
+                <div class="error" *ngIf="detalle.get('producto')?.invalid && detalle.get('producto')?.touched">
+                  Requerido
+                </div>
+              </td>
+              <td>
+                <input 
+                  type="number" 
+                  formControlName="cantidad" 
+                  class="form-control"
+                  min="1">
+                <div class="error" *ngIf="detalle.get('cantidad')?.invalid && detalle.get('cantidad')?.touched">
+                  Mínimo 1
+                </div>
+              </td>
+              <td>
+                <input 
+                  type="number" 
+                  formControlName="precioUnitario" 
+                  class="form-control"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0.00">
+                <div class="error" *ngIf="detalle.get('precioUnitario')?.invalid && detalle.get('precioUnitario')?.touched">
+                  Requerido (min: 0.01)
+                </div>
+              </td>
+              <td>
+                <input 
+                  type="number" 
+                  formControlName="descuento" 
+                  class="form-control"
+                  min="0"
+                  max="100"
+                  placeholder="0">
+                <div class="error" *ngIf="detalle.get('descuento')?.invalid && detalle.get('descuento')?.touched">
+                  0-100%
+                </div>
+              </td>
+              <td>
+                <button type="button" (click)="eliminarDetalle(i)" class="btn-delete">Eliminar</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button type="button" (click)="agregarDetalle()" class="btn-add">+ Agregar Detalle</button>
+    </div>
+
+    <div class="totales" *ngIf="detalles.length > 0">
+      <div class="total-row">
+        <span class="label">Subtotal:</span>
+        <span class="value">{{ calcularSubtotal() | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="total-row">
+        <span class="label">IVA (21%):</span>
+        <span class="value">{{ calcularIVA() | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="total-row total-final">
+        <span class="label">Total:</span>
+        <span class="value">{{ calcularTotal() | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit" [disabled]="facturaForm.invalid || detalles.length === 0">
+      Guardar Factura
+    </button>
+  </form>
+</div>

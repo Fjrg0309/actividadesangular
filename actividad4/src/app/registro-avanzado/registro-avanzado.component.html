@@ -1,0 +1,91 @@
+<div class="container">
+  <h2>Registro Avanzado con Validación Asincrónica</h2>
+
+  <form [formGroup]="registroForm" (ngSubmit)="onSubmit()">
+    <!-- Username -->
+    <div class="form-group">
+      <label for="username">Username:</label>
+      <div class="input-wrapper">
+        <input
+          type="text"
+          id="username"
+          formControlName="username"
+          class="form-control"
+          [class.is-invalid]="validarCampo('username')"
+          [class.is-validating]="mostrarCargando('username')">
+        <span *ngIf="mostrarCargando('username')" class="spinner">
+          ⏳ Verificando...
+        </span>
+      </div>
+      <div *ngIf="validarCampo('username')" class="error">
+        <small *ngIf="registroForm.get('username')?.errors?.['required']">Requerido</small>
+        <small *ngIf="registroForm.get('username')?.errors?.['minlength']">Mínimo 3 caracteres</small>
+        <small *ngIf="registroForm.get('username')?.errors?.['usernameReservado']">Username no disponible (reservado)</small>
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email:</label>
+      <div class="input-wrapper">
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          class="form-control"
+          [class.is-invalid]="validarCampo('email')"
+          [class.is-validating]="mostrarCargando('email')">
+        <span *ngIf="mostrarCargando('email')" class="spinner">
+          ⏳ Verificando disponibilidad...
+        </span>
+      </div>
+      <div *ngIf="validarCampo('email')" class="error">
+        <small *ngIf="registroForm.get('email')?.errors?.['required']">Requerido</small>
+        <small *ngIf="registroForm.get('email')?.errors?.['email']">Email inválido</small>
+        <small *ngIf="registroForm.get('email')?.errors?.['emailExiste']">Este email ya está registrado</small>
+      </div>
+      <div *ngIf="mostrarCargando('email')" class="info">
+        <small>Validando disponibilidad del email...</small>
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label for="password">Contraseña:</label>
+      <input
+        type="password"
+        id="password"
+        formControlName="password"
+        class="form-control"
+        [class.is-invalid]="validarCampo('password')">
+      <div *ngIf="validarCampo('password')" class="error">
+        <small *ngIf="registroForm.get('password')?.errors?.['required']">Requerida</small>
+        <small *ngIf="registroForm.get('password')?.errors?.['minlength']">Mínimo 8 caracteres</small>
+      </div>
+    </div>
+
+    <!-- Términos -->
+    <div class="form-group checkbox-group">
+      <label class="checkbox-label">
+        <input type="checkbox" formControlName="terminos">
+        <span>Acepto los términos y condiciones</span>
+      </label>
+      <div *ngIf="registroForm.get('terminos')?.invalid && registroForm.get('terminos')?.touched" class="error">
+        <small>Debes aceptar los términos</small>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <button
+      type="submit"
+      class="btn-submit"
+      [disabled]="registroForm.invalid || registroForm.pending || enviando">
+      {{ enviando ? 'Registrando...' : 'Crear Cuenta' }}
+    </button>
+
+    <!-- Loading State -->
+    <div *ngIf="registroForm.pending" class="validating-message">
+      <span class="loading-icon">⏳</span> Validando información...
+    </div>
+  </form>
+</div>

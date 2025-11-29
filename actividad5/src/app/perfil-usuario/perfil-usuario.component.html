@@ -1,0 +1,177 @@
+<div class="container">
+  <h1>Perfil de Usuario Completo</h1>
+
+  <form [formGroup]="perfilForm" (ngSubmit)="onSubmit()">
+    
+    <!-- Sección: Información Personal -->
+    <section class="seccion" formGroupName="informacionPersonal">
+      <h2>
+        <span class="icon">👤</span>
+        Información Personal
+      </h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nombre">Nombre:</label>
+          <input
+            type="text"
+            id="nombre"
+            formControlName="nombre"
+            class="form-control"
+            [class.is-invalid]="informacionPersonal.get('nombre')?.invalid && informacionPersonal.get('nombre')?.touched"
+            placeholder="Tu nombre">
+          <div *ngIf="informacionPersonal.get('nombre')?.invalid && informacionPersonal.get('nombre')?.touched" class="error">
+            <small>Nombre requerido (mínimo 2 caracteres)</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="apellido">Apellido:</label>
+          <input
+            type="text"
+            id="apellido"
+            formControlName="apellido"
+            class="form-control"
+            [class.is-invalid]="informacionPersonal.get('apellido')?.invalid && informacionPersonal.get('apellido')?.touched"
+            placeholder="Tu apellido">
+          <div *ngIf="informacionPersonal.get('apellido')?.invalid && informacionPersonal.get('apellido')?.touched" class="error">
+            <small>Apellido requerido (mínimo 2 caracteres)</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+          <input
+            type="date"
+            id="fechaNacimiento"
+            formControlName="fechaNacimiento"
+            class="form-control">
+          <div *ngIf="calcularEdad() > 0" class="edad-info">
+            <span class="badge">Edad: {{ calcularEdad() }} años</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="telefono">Teléfono:</label>
+          <input
+            type="tel"
+            id="telefono"
+            formControlName="telefono"
+            class="form-control"
+            [class.is-invalid]="informacionPersonal.get('telefono')?.invalid && informacionPersonal.get('telefono')?.touched"
+            placeholder="612345678">
+          <div *ngIf="informacionPersonal.get('telefono')?.invalid && informacionPersonal.get('telefono')?.touched" class="error">
+            <small>Teléfono inválido (mínimo 9 dígitos)</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección: Direcciones -->
+    <section class="seccion">
+      <h2>
+        <span class="icon">📍</span>
+        Direcciones ({{ direcciones.length }})
+      </h2>
+
+      <div formArrayName="direcciones">
+        <div *ngFor="let direccion of direcciones.controls; let i = index" 
+             [formGroupName]="i" 
+             class="direccion-card">
+          
+          <div class="direccion-header">
+            <h3>
+              <span class="direccion-numero">{{ i + 1 }}</span>
+              Dirección {{ i + 1 }}
+            </h3>
+            <button 
+              type="button" 
+              class="btn-eliminar" 
+              (click)="eliminarDireccion(i)"
+              [disabled]="direcciones.length === 1">
+              🗑️ Eliminar
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Tipo de Dirección:</label>
+            <select formControlName="tipo" class="form-control">
+              <option *ngFor="let tipo of tiposDireccion" [value]="tipo">{{ tipo }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Calle:</label>
+            <input
+              type="text"
+              formControlName="calle"
+              class="form-control"
+              [class.is-invalid]="direccion.get('calle')?.invalid && direccion.get('calle')?.touched"
+              placeholder="Calle, número, piso...">
+            <div *ngIf="direccion.get('calle')?.invalid && direccion.get('calle')?.touched" class="error">
+              <small>Mínimo 5 caracteres</small>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>Ciudad:</label>
+              <input
+                type="text"
+                formControlName="ciudad"
+                class="form-control"
+                [class.is-invalid]="direccion.get('ciudad')?.invalid && direccion.get('ciudad')?.touched"
+                placeholder="Ciudad">
+            </div>
+
+            <div class="form-group">
+              <label>Código Postal:</label>
+              <input
+                type="text"
+                formControlName="codigoPostal"
+                class="form-control"
+                [class.is-invalid]="direccion.get('codigoPostal')?.invalid && direccion.get('codigoPostal')?.touched"
+                placeholder="28001"
+                maxlength="5">
+              <div *ngIf="direccion.get('codigoPostal')?.invalid && direccion.get('codigoPostal')?.touched" class="error">
+                <small>Formato: 5 dígitos</small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>País:</label>
+              <input
+                type="text"
+                formControlName="pais"
+                class="form-control"
+                placeholder="País">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-agregar" (click)="agregarDireccion()">
+        ➕ Agregar Otra Dirección
+      </button>
+    </section>
+
+    <!-- Resumen del Perfil -->
+    <section class="seccion resumen" *ngIf="generarResumen()">
+      <h2>
+        <span class="icon">📋</span>
+        Resumen del Perfil
+      </h2>
+      <p class="resumen-texto">{{ generarResumen() }}</p>
+    </section>
+
+    <!-- Botón Submit -->
+    <button 
+      type="submit" 
+      class="btn-submit"
+      [disabled]="perfilForm.invalid">
+      💾 Guardar Perfil
+    </button>
+  </form>
+</div>
